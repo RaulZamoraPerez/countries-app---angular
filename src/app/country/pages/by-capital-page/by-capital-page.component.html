@@ -1,0 +1,16 @@
+<country-search-input
+  placeholder="Buscar por capital "
+  (value)="query.set($event)"
+/>
+
+
+@if(countryResource.error()){
+  <h3>
+    {{countryResource.error()?.message}}
+  </h3>
+}@if(countryResource.hasValue()){
+  <country-list [countries]="countryResource.value()"/>
+
+}
+
+
