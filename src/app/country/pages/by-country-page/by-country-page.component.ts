@@ -1,9 +1,10 @@
-import {  Component, inject, resource, signal } from '@angular/core';
+import {  Component, inject, linkedSignal, resource, signal } from '@angular/core';
 import { SearchInputComponent } from "../../components/search-input/search-input.component";
 import { CountryListComponent } from "../../components/country-list/country-list.component";
 import { CountryService } from '../../services/country.service';
 import { firstValueFrom, of } from 'rxjs';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'by-country-page',
@@ -14,21 +15,37 @@ import { rxResource } from '@angular/core/rxjs-interop';
 export class ByCountryPageComponent {
 
 
-countryService = inject(CountryService);
-
-  query = signal('');
+  countryService = inject(CountryService);
 
 
 
- //rxresource con observables
+  activdatedRoute = inject(ActivatedRoute);//injeccion de la ruta activa
 
+  queryParam = this.activdatedRoute.snapshot.queryParamMap.get('query') || '';//obtener el query param 'query' o cadena vacia
+   query = linkedSignal(()=> this.queryParam);//estado reactivo vinculado al query param
+
+//navegacion y qiery params
+  router = inject(Router);// router navegacion
+
+   //rxresource con observables
   countryResource = rxResource({
     params: () => ({ query: this.query() }),
+
     stream:  ({ params }) => {
+
 
       if (!params.query) return of([]);
 
-      return this.countryService.searchByCountry(params.query)
+      //cuando tenemos el query, navegamos a la url con los query params
+
+      this.router.navigate(['/country/by-capital'], {
+        queryParams: {
+           query: params.query
+
+           }
+      });
+
+      return this.countryService.searchByCapital(params.query)
 
     }
 
